@@ -1,0 +1,145 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "notch/**"]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    runs-on: windows-latest
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore Notch.sln -p:Platform=x64
+
+      - name: Build (Release x64)
+        run: dotnet build Notch.sln -c Release -p:Platform=x64 --no-restore
+
+      - name: Test
+        run: dotnet test Notch.sln -c Release -p:Platform=x64 --no-build --logger trx --results-directory TestResults
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults/*.trx
+
+  # Push a tag like v1.2.3 and this builds the installer people download: a self-contained, unpackaged Notch.exe with
+  # the NativeAOT hook shim next to it. Velopack packs it into Notch-Setup.exe (x64) / Notch-win-arm64-Setup.exe, plus
+  # the update feed files.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build-test
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        rid: [win-x64, win-arm64]
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+      PUBLISH_DIR: publish/${{ matrix.rid }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Version from tag
+        id: version
+        shell: pwsh
+        run: |
+          $version = "${{ github.ref_name }}".TrimStart('v')
+          "value=$version" >> $env:GITHUB_OUTPUT
+
+      # Self-contained (.NET and the Windows App SDK sit beside the exe) and ReadyToRun. We skip the App's CopyHookShim
+      # step so it can't drop the framework-dependent shim in here. The next step puts the NativeAOT one in instead.
+      - name: Publish Notch.exe
+        run: >
+          dotnet publish src/Notch.App -c Release -r ${{ matrix.rid }} -o ${{ env.PUBLISH_DIR }}
+          -p:Version=${{ steps.version.outputs.value }} -p:NotchSkipHookShimCopy=true
+
+      - name: Publish notch-hook.exe (NativeAOT)
+        run: >
+          dotnet publish src/Notch.HookShim -c Release -r ${{ matrix.rid }} -o ${{ env.PUBLISH_DIR }}
+          -p:Version=${{ steps.version.outputs.value }}
+
+      - name: Check the hook shim is the NativeAOT build
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${{ env.PUBLISH_DIR }}/notch-hook.exe")) { throw "notch-hook.exe missing" }
+          if (Test-Path "${{ env.PUBLISH_DIR }}/notch-hook.dll") { throw "framework-dependent notch-hook.dll found; expected NativeAOT only" }
+
+      - name: Install vpk
+        run: dotnet tool install -g vpk
+
+      # ---------------------------------------------------------------------------------------------------------------
+      # CODE SIGNING (not set up yet, so it's off): Azure Trusted Signing.
+      # If a build isn't signed, Microsoft Defender SmartScreen shows "Windows protected your PC" when people download
+      # and run Notch-Setup.exe, and that keeps happening until the publisher has built up some reputation.
+      # Here's how to turn signing on:
+      #   1. Make a Trusted Signing account + certificate profile, and a federated credential for this repo.
+      #   2. Add the AZURE_CLIENT_ID / AZURE_TENANT_ID / AZURE_SUBSCRIPTION_ID secrets.
+      #   3. Commit .github/trusted-signing.json ({ "Endpoint": "...", "CodeSigningAccountName": "...",
+      #      "CertificateProfileName": "..." }).
+      #   4. Uncomment the login step below and add `--azureTrustedSignFile .github/trusted-signing.json` to vpk pack.
+      #      It then signs Notch.exe, notch-hook.exe, every other binary and the setup exe.
+      #
+      # - name: Azure login (Trusted Signing)
+      #   uses: azure/login@v2
+      #   with:
+      #     client-id: ${{ secrets.AZURE_CLIENT_ID }}
+      #     tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+      #     subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      # ---------------------------------------------------------------------------------------------------------------
+
+      # One Velopack channel per architecture, so x64 and ARM64 installs each update from their own feed. The id is also
+      # the install folder, %LOCALAPPDATA%\NotchApp, and Velopack empties that on install and uninstall. So it must
+      # never be "Notch": %LOCALAPPDATA%\Notch is where the user's settings and logs live. Don't change it after a
+      # release either, or installed copies stop updating. The title is the name people see.
+      - name: Pack installer (vpk)
+        run: >
+          vpk pack
+          --packId NotchApp
+          --packTitle Notch
+          --packVersion ${{ steps.version.outputs.value }}
+          --packDir ${{ env.PUBLISH_DIR }}
+          --mainExe Notch.exe
+          --icon src/Notch.App/Assets/Notch.ico
+          --runtime ${{ matrix.rid }}
+          --channel ${{ matrix.rid }}
+          --outputDir Releases
+
+      # x64 gets the plain name, Notch-Setup.exe, since most people want that one. ARM64 keeps its channel name
+      # (Notch-win-arm64-Setup.exe).
+      - name: Name the installer for download
+        shell: pwsh
+        run: |
+          $name = if ('${{ matrix.rid }}' -eq 'win-x64') { 'Notch-Setup.exe' } else { 'Notch-${{ matrix.rid }}-Setup.exe' }
+          Copy-Item 'Releases/NotchApp-${{ matrix.rid }}-Setup.exe' "Releases/$name"
+
+      - name: Upload Releases
+        uses: actions/upload-artifact@v4
+        with:
+          name: Notch-${{ steps.version.outputs.value }}-${{ matrix.rid }}
+          path: Releases/
+          if-no-files-found: error
