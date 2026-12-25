@@ -2,6 +2,8 @@
 
 Dynamic Mac notch but for Windows that keeps an eye on your coding agents.
 
+https://github.com/user-attachments/assets/b4a1d424-add6-4ccd-818c-eb193f09aed0
+
 It works with **Claude Code**, **Codex** and **Grok**:
 
 - Watch what every session is doing, and see when it's done.
