@@ -1,0 +1,104 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>$(NotchWindowsTfm)</TargetFramework>
+    <TargetPlatformMinVersion>$(NotchMinWindowsVersion)</TargetPlatformMinVersion>
+    <SupportedOSPlatformVersion>$(NotchMinWindowsVersion)</SupportedOSPlatformVersion>
+    <RootNamespace>Notch.App</RootNamespace>
+    <AssemblyName>Notch</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Platforms>x64;ARM64</Platforms>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <!-- Self-contained needs to know the architecture, and not every build says (the SDK does it for `dotnet run`). So
+         we default to the platform's, or this PC's if there isn't one. If you pass -r, that wins. -->
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' And '$(Platform)' == 'x64'">win-x64</RuntimeIdentifier>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' And '$(Platform)' == 'ARM64'">win-arm64</RuntimeIdentifier>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant())</RuntimeIdentifier>
+    <UseWinUI>true</UseWinUI>
+    <!-- CsWin32's friendly overloads use pointers. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!--
+      Unpackaged and self-contained: Notch.exe runs from any folder, with the .NET and Windows App SDK runtimes beside
+      it. So the Velopack installer (Notch-Setup.exe, see .github/workflows/ci.yml) is all anyone has to download.
+    -->
+    <WindowsPackageType>None</WindowsPackageType>
+    <!-- We're not packaging anything here. The Windows App SDK's MSIX tooling is also what builds Notch.pri (compiled
+         XAML, ms-appx:/// resources) and puts it in the publish folder for an unpackaged app. Without it, publish ships
+         no .pri. -->
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <SelfContained>true</SelfContained>
+    <!-- We only reference the hook shim to get the build order right and copy its exe (below). It's not a runtime
+         dependency. -->
+    <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
+    <!-- Program.cs has its own Main, so Velopack gets to run before anything else (see Program.cs). -->
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <PublishReadyToRun>true</PublishReadyToRun>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Just the source artwork. The app draws these logos itself (Themes/VendorIcons.xaml, VendorLogos). -->
+    <Content Remove="Assets\agents\*.svg" />
+    <Content Include="Assets\Notch.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="ThirdPartyNotices.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Manifest Include="$(ApplicationManifest)" />
+  </ItemGroup>
+
+  <!-- The Velopack release feed, baked in at build time (Hosting/UpdateService.cs). Empty means no update checks. -->
+  <ItemGroup Condition="'$(NotchUpdateFeedUrl)' != ''">
+    <AssemblyMetadata Include="NotchUpdateFeedUrl" Value="$(NotchUpdateFeedUrl)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Notch.Core\Notch.Core.csproj" />
+    <ProjectReference Include="..\Notch.Media\Notch.Media.csproj" />
+    <ProjectReference Include="..\Notch.Agents\Notch.Agents.csproj" />
+  </ItemGroup>
+
+  <!-- The hook shim ships beside Notch.exe, and every agent runs it as its command hook.
+       A build copies in a self-contained shim that uses the runtime already beside Notch.exe. A framework-dependent one
+       can't start from this folder, because it looks for shared frameworks here and finds none. Publish skips the copy
+       (NotchSkipHookShimCopy, or any publish): the release job puts a NativeAOT shim in the app's publish folder
+       instead, and this shouldn't overwrite it. -->
+  <ItemGroup>
+    <ProjectReference Include="..\Notch.HookShim\Notch.HookShim.csproj" ReferenceOutputAssembly="false" Private="false" OutputItemType="NotchHookShim"
+                      AdditionalProperties="RuntimeIdentifier=$(RuntimeIdentifier);SelfContained=true" />
+  </ItemGroup>
+
+  <Target Name="CopyHookShim" AfterTargets="Build" Condition="'@(NotchHookShim)' != '' And '$(NotchSkipHookShimCopy)' != 'true' And '$(_IsPublishing)' != 'true'">
+    <PropertyGroup>
+      <_NotchHookShimDir>@(NotchHookShim->'%(RootDir)%(Directory)')</_NotchHookShimDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <_NotchHookShimFiles Include="$(_NotchHookShimDir)notch-hook.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_NotchHookShimFiles)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <!-- Win2D draws the dot-matrix and dither controls (DotField, AgentGlyph). -->
+    <PackageReference Include="Microsoft.Graphics.Win2D" Version="1.4.0" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Windows.CsWin32" Version="0.3.371">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.2957" />
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.0" />
+    <PackageReference Include="Serilog" Version="4.4.0" />
+    <PackageReference Include="Serilog.Extensions.Hosting" Version="11.0.0" />
+    <PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
+    <!-- Pinned above the 11.0.0 that Microsoft.Extensions.Hosting pulls in (NU1903: GHSA-jhxf-6qff-p2jg,
+         GHSA-mr7c-36pq-2g89). -->
+    <PackageReference Include="System.Text.Json" Version="11.0.1" />
+    <!-- Installer, delta updates and update checks (Program.cs, Hosting/UpdateService.cs). -->
+    <PackageReference Include="Velopack" Version="1.2.161" />
+    <PackageReference Include="WinUIEx" Version="2.9.3" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The agent manager: one row per session, the ones that need you first (amber, and they open their card), then the
+  detail of the one you picked (AgentDetailView). With no sessions it says so and shows how each agent's connection is
+  doing. If an agent was installed after you connected the others, it gets a "found · Connect" row on top.
+-->
+<UserControl
+    x:Class="Notch.App.Views.Agents.AgentManagerView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Notch.App.Controls"
+    xmlns:dither="using:Notch.App.Controls.Dither"
+    xmlns:dots="using:Notch.App.Controls.Dots"
+    xmlns:local="using:Notch.App.Views.Agents"
+    xmlns:mascot="using:Notch.App.Controls.Mascot"
+    xmlns:vm="using:Notch.App.ViewModels"
+    AutomationProperties.Name="Agents">
+  <ScrollViewer x:Name="Scroller" HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
+    <Grid Padding="{StaticResource NotchExpandedPadding}">
+      <StackPanel Spacing="{StaticResource CardGap}" Visibility="{x:Bind ViewModel.ShowList, Mode=OneWay}">
+
+        <!-- An agent you installed later -->
+        <controls:NotchCard Visibility="{x:Bind ViewModel.HasOffer, Mode=OneWay}">
+          <Grid ColumnSpacing="{StaticResource Space2}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock
+                VerticalAlignment="Center"
+                FontFamily="{StaticResource NotchFontFamily}"
+                FontSize="{StaticResource FontSize13}"
+                Foreground="{ThemeResource TextPrimaryBrush}"
+                Text="{x:Bind ViewModel.OfferText, Mode=OneWay}"
+                TextTrimming="CharacterEllipsis" />
+            <Button
+                Grid.Column="1"
+                AutomationProperties.Name="Don't offer this again"
+                Command="{x:Bind ViewModel.DismissOfferCommand}"
+                Content="Not now"
+                Style="{StaticResource DotTertiaryButtonSmallStyle}" />
+            <Button
+                Grid.Column="2"
+                AutomationProperties.HelpText="Adds Notch's hooks to its settings. The file is backed up first."
+                AutomationProperties.Name="Connect the agent that was found"
+                Command="{x:Bind ViewModel.ConnectOfferCommand}"
+                Content="Connect"
+                Style="{StaticResource DotPrimaryButtonSmallStyle}"
+                ToolTipService.ToolTip="Adds Notch's hooks to its settings. The file is backed up first." />
+          </Grid>
+        </controls:NotchCard>
+
+        <!-- No sessions -->
+        <controls:NotchCard Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}">
+          <StackPanel Spacing="{StaticResource Space3}">
+            <TextBlock
+                AutomationProperties.HeadingLevel="Level1"
+                FontFamily="{StaticResource NotchFontFamily}"
+                FontSize="{StaticResource FontSize14}"
+                FontWeight="SemiBold"
+                Foreground="{ThemeResource TextPrimaryBrush}"
+                Text="No sessions right now" />
+            <ItemsControl IsTabStop="False" ItemsSource="{x:Bind ViewModel.Connections, Mode=OneWay}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:AgentConnectionRow">
+                  <StackPanel Margin="{StaticResource AgentConnectionRowMargin}">
+                    <dots:MonoLabel Role="Secondary" Text="{x:Bind Name}" />
+                    <TextBlock
+                        FontFamily="{StaticResource NotchFontFamily}"
+                        FontSize="{StaticResource FontSize12}"
+                        Foreground="{ThemeResource TextTertiaryBrush}"
+                        Text="{x:Bind Status}"
+                        TextWrapping="Wrap" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </controls:NotchCard>
+
+        <!-- Sessions -->
+        <StackPanel Spacing="{StaticResource Space2}" Visibility="{x:Bind local:AgentManagerView.Not(ViewModel.IsEmpty), Mode=OneWay}">
+          <dots:MonoLabel AutomationProperties.HeadingLevel="Level1" Role="Tertiary" Text="{x:Bind ViewModel.Summary, Mode=OneWay}" />
+          <ItemsControl x:Name="SessionList" AutomationProperties.Name="Sessions" IsTabStop="False" ItemsSource="{x:Bind ViewModel.Rows}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Spacing="{StaticResource Space2}" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:AgentRowViewModel">
+                <Button
+                    Height="Auto"
+                    MinHeight="{StaticResource AgentRowMinHeight}"
+                    Padding="{StaticResource AgentRowPadding}"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Stretch"
+                    AutomationProperties.Name="{x:Bind AutomationText, Mode=OneWay}"
+                    BorderBrush="{x:Bind local:AgentManagerView.RowEdge(NeedsYou), Mode=OneWay}"
+                    Command="{x:Bind Owner.OpenCommand}"
+                    CommandParameter="{x:Bind}"
+                    Style="{StaticResource DotSecondaryButtonStyle}">
+                  <Grid ColumnSpacing="{StaticResource Space3}">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw">
+                      <mascot:ClaudeMascot
+                          CellSize="{StaticResource MascotToolbarCellSize}"
+                          Mood="{x:Bind Mood, Mode=OneWay}"
+                          Visibility="{x:Bind IsClaude}" />
+                      <mascot:LogoMascot
+                          CellSize="{StaticResource MascotToolbarCellSize}"
+                          Mood="{x:Bind Mood, Mode=OneWay}"
+                          Vendor="{x:Bind Vendor}"
+                          Visibility="{x:Bind local:AgentManagerView.Not(IsClaude)}" />
+                    </Grid>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                      <TextBlock FontWeight="SemiBold" Text="{x:Bind Label, Mode=OneWay}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock
+                          FontSize="{StaticResource FontSize12}"
+                          Foreground="{x:Bind local:AgentManagerView.StepBrush(NeedsYou, IsFailed), Mode=OneWay}"
+                          Text="{x:Bind StepText, Mode=OneWay}"
+                          TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                      <dots:MonoLabel HorizontalAlignment="Right" Role="Secondary" Text="{x:Bind Elapsed, Mode=OneWay}" />
+                      <dots:MonoLabel
+                          HorizontalAlignment="Right"
+                          Role="Tertiary"
+                          Text="{x:Bind DetailText, Mode=OneWay}"
+                          Visibility="{x:Bind local:AgentCompactView.Has(DetailText), Mode=OneWay}" />
+                    </StackPanel>
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </StackPanel>
+
+      <local:AgentDetailView x:Name="Detail" Visibility="{x:Bind ViewModel.ShowDetail, Mode=OneWay}" />
+    </Grid>
+  </ScrollViewer>
+</UserControl>

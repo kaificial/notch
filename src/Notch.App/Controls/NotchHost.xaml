@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The notch itself: a top-edge notch drawn as a Composition ShapeVisual (see code-behind), so width, height and bottom
+  radius all morph on the compositor with one spring. Activity views sit in ContentLayer, clipped to that same animated
+  body, so nothing pokes out while it grows or shrinks. The pill is always dark, so controls use the Dark theme
+  (contrast themes still win).
+-->
+<UserControl
+    x:Class="Notch.App.Controls.NotchHost"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Notch.App.Controls"
+    xmlns:mascot="using:Notch.App.Controls.Mascot"
+    xmlns:dots="using:Notch.App.Controls.Dots"
+    AutomationProperties.Name="Notch"
+    Background="Transparent">
+  <Grid x:Name="Root" Background="Transparent" RequestedTheme="Dark">
+    <!-- The Composition pill hooks in here. It's its own element so the XAML content renders on top. -->
+    <Border x:Name="ShapeHost" IsHitTestVisible="False" />
+    <Grid x:Name="ContentLayer">
+      <!-- The old view, while it fades out during a morph (the shrinking shape clips it, like everything in here). -->
+      <Border
+          x:Name="OutgoingContent"
+          HorizontalAlignment="Center"
+          VerticalAlignment="Top"
+          AutomationProperties.AccessibilityView="Raw"
+          IsHitTestVisible="False" />
+      <!--
+        Code sizes and places PillSlot to match where the pill ends up, and the gear rides in its top-right corner.
+      -->
+      <Grid x:Name="PillSlot" HorizontalAlignment="Center" VerticalAlignment="Top">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <!--
+          The slot left of the activity's wings in Compact, and all there is in the Resting notch: the mascot and the
+          media controls. Clicking the mascot goes through to the pill.
+        -->
+        <StackPanel
+            x:Name="Slot"
+            Padding="{StaticResource MascotSlotPadding}"
+            VerticalAlignment="Center"
+            Orientation="Horizontal"
+            Visibility="Collapsed">
+          <mascot:ClaudeMascot x:Name="Mascot" VerticalAlignment="Center" />
+          <!-- Codex / Grok take the mascot's spot when their session is in front (same 12 x 8 box). Just decoration. -->
+          <mascot:LogoMascot
+              x:Name="VendorMascot"
+              VerticalAlignment="Center"
+              AutomationProperties.AccessibilityView="Raw"
+              Visibility="Collapsed" />
+          <controls:MediaControls x:Name="SlotMedia" Margin="{StaticResource MediaSlotMargin}" Visibility="Collapsed" />
+        </StackPanel>
+        <Border x:Name="PillContent" Grid.Column="1" />
+      </Grid>
+      <!--
+        The expanded toolbar row: the Agents segment, media controls and settings gear, 8 px from the top. Code puts it
+        above PillSlot, and the view starts below it.
+      -->
+      <controls:SegmentedToolbar
+          x:Name="Toolbar"
+          HorizontalAlignment="Center"
+          VerticalAlignment="Top"
+          Visibility="Collapsed">
+        <controls:SegmentedToolbar.TrailingContent>
+          <!-- In Expanded, the media controls and the mascot sit beside the gear (the ones in the slot are collapsed
+               for now). -->
+          <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+            <controls:MediaControls x:Name="ToolbarMedia" Margin="{StaticResource MediaToolbarMargin}" Visibility="Collapsed" />
+            <mascot:ClaudeMascot
+                x:Name="ToolbarMascot"
+                Margin="{StaticResource MascotToolbarMargin}"
+                VerticalAlignment="Center"
+                CellSize="{StaticResource MascotToolbarCellSize}"
+                Visibility="Collapsed" />
+            <mascot:LogoMascot
+                x:Name="ToolbarVendorMascot"
+                Margin="{StaticResource MascotToolbarMargin}"
+                VerticalAlignment="Center"
+                AutomationProperties.AccessibilityView="Raw"
+                CellSize="{StaticResource MascotToolbarCellSize}"
+                Visibility="Collapsed" />
+            <Button
+                x:Name="SettingsButton"
+                Width="{StaticResource ToolbarGearSize}"
+                Height="{StaticResource ToolbarGearSize}"
+                AutomationProperties.Name="Notch settings"
+                Click="OnSettingsClick"
+                CornerRadius="{StaticResource ToolbarGearRadius}"
+                Style="{StaticResource NotchIconButtonStyle}"
+                ToolTipService.ToolTip="Settings">
+              <FontIcon FontSize="{StaticResource SettingsGearIconSize}" Glyph="&#xE713;" Style="{StaticResource NotchIconStyle}" />
+            </Button>
+          </StackPanel>
+        </controls:SegmentedToolbar.TrailingContent>
+      </controls:SegmentedToolbar>
+    </Grid>
+    <TextBlock
+        x:Name="DebugText"
+        Margin="0,8,0,0"
+        Height="{StaticResource CompactHeight}"
+        HorizontalAlignment="Center"
+        VerticalAlignment="Top"
+        Padding="{StaticResource CompactPadding}"
+        FontFamily="{StaticResource NotchFontFamily}"
+        FontSize="{StaticResource FontSize12}"
+        Foreground="{ThemeResource TextSecondaryBrush}"
+        IsHitTestVisible="False"
+        Visibility="Collapsed" />
+  </Grid>
+</UserControl>

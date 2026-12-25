@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  A session's card. There's one amber "needs you" card while we hold a request:
+  · Permission: tool chip, summary, the full command in mono (scrolls, risky parts in amber), Deny · Terminal · [Allow
+    for session] · Allow (a risky request needs a second click: "Allow anyway").
+  · Question: header + 1 / N, the question, one button per option (the description shows, and is read out as help text),
+    multi-select toggles + Next/Submit, "Other…" free text, Terminal.
+  With nothing held, the agent manager takes over (AgentManagerView). Clicks work without focus (no-activate window),
+  and the open hotkey focuses the primary button.
+-->
+<UserControl
+    x:Class="Notch.App.Views.Agents.AgentExpandedView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Notch.App.Controls"
+    xmlns:dither="using:Notch.App.Controls.Dither"
+    xmlns:dots="using:Notch.App.Controls.Dots"
+    xmlns:local="using:Notch.App.Views.Agents"
+    xmlns:vm="using:Notch.App.ViewModels">
+  <Grid Padding="{StaticResource NotchExpandedPadding}">
+    <controls:NotchCard IsError="{x:Bind local:AgentExpandedView.IsError(ViewModel.HasCard, ViewModel.IsFailed), Mode=OneWay}">
+      <StackPanel Spacing="{StaticResource Space3}">
+        <!-- Header: folder · tool (permission) or page (question) -->
+        <Grid ColumnSpacing="{StaticResource Space2}">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <StackPanel Orientation="Horizontal" Spacing="{StaticResource Space2}">
+            <dither:AgentGlyph
+                VerticalAlignment="Center"
+                AutomationProperties.AccessibilityView="Raw"
+                Phase="{x:Bind ViewModel.Phase, Mode=OneWay}"
+                Vendor="{x:Bind ViewModel.Vendor, Mode=OneWay}" />
+            <dots:MonoLabel
+                AutomationProperties.HeadingLevel="Level1"
+                Role="Primary"
+                Size="Large"
+                Status="{x:Bind ViewModel.AgentName, Mode=OneWay}"
+                Text="{x:Bind ViewModel.Label, Mode=OneWay}" />
+          </StackPanel>
+          <dots:MonoLabel
+              Grid.Column="1"
+              VerticalAlignment="Top"
+              Foreground="{ThemeResource AmberBrush}"
+              Role="Accent"
+              Text="{x:Bind ViewModel.ToolName, Mode=OneWay}"
+              Visibility="{x:Bind ViewModel.HasPermission, Mode=OneWay}" />
+          <dots:MonoLabel
+              Grid.Column="1"
+              VerticalAlignment="Top"
+              Role="Tertiary"
+              Text="{x:Bind ViewModel.PageText, Mode=OneWay}"
+              Visibility="{x:Bind ViewModel.HasPages, Mode=OneWay}" />
+        </Grid>
+
+        <!-- Permission card -->
+        <StackPanel Spacing="{StaticResource Space3}" Visibility="{x:Bind ViewModel.HasPermission, Mode=OneWay}">
+          <TextBlock
+              FontFamily="{StaticResource NotchFontFamily}"
+              FontSize="{StaticResource FontSize14}"
+              FontWeight="SemiBold"
+              Foreground="{ThemeResource TextPrimaryBrush}"
+              Text="{x:Bind ViewModel.PermissionSummary, Mode=OneWay}"
+              TextWrapping="Wrap" />
+          <Border Background="{ThemeResource Surface2Brush}" CornerRadius="{StaticResource ChipRadius}">
+            <ScrollViewer
+                MaxHeight="{StaticResource ClaudeCodeDetailMaxHeight}"
+                AutomationProperties.Name="Request details"
+                HorizontalScrollBarVisibility="Disabled"
+                IsTabStop="True"
+                VerticalScrollBarVisibility="Auto">
+              <TextBlock
+                  x:Name="DetailText"
+                  Padding="{StaticResource ClaudeCodeDetailPadding}"
+                  FontFamily="{StaticResource MonoFontFamily}"
+                  FontSize="{StaticResource FontSize12}"
+                  Foreground="{ThemeResource TextSecondaryBrush}"
+                  IsTextSelectionEnabled="True"
+                  TextWrapping="Wrap" />
+            </ScrollViewer>
+          </Border>
+          <Grid ColumnSpacing="{StaticResource Space2}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Button
+                AutomationProperties.Name="Deny"
+                Command="{x:Bind ViewModel.DenyCommand}"
+                Content="Deny"
+                Style="{StaticResource DotSecondaryButtonSmallStyle}" />
+            <Button
+                Grid.Column="1"
+                AutomationProperties.Name="Answer in the terminal"
+                Command="{x:Bind ViewModel.TerminalCommand}"
+                Content="Terminal"
+                Style="{StaticResource DotTertiaryButtonSmallStyle}"
+                ToolTipService.ToolTip="Let Claude Code ask in the terminal instead" />
+            <Button
+                Grid.Column="3"
+                AutomationProperties.Name="Allow for the rest of this session"
+                Command="{x:Bind ViewModel.AllowForSessionCommand}"
+                Content="Allow for session"
+                Style="{StaticResource DotSecondaryButtonSmallStyle}"
+                Visibility="{x:Bind ViewModel.CanAllowForSession, Mode=OneWay}" />
+            <Button
+                x:Name="AllowButton"
+                Grid.Column="4"
+                AutomationProperties.Name="{x:Bind ViewModel.AllowLabel, Mode=OneWay}"
+                Background="{x:Bind local:AgentExpandedView.AllowBrush(ViewModel.IsRisky), Mode=OneWay}"
+                BorderBrush="{x:Bind local:AgentExpandedView.AllowBrush(ViewModel.IsRisky), Mode=OneWay}"
+                Command="{x:Bind ViewModel.AllowCommand}"
+                Content="{x:Bind ViewModel.AllowLabel, Mode=OneWay}"
+                Style="{StaticResource DotPrimaryButtonSmallStyle}" />
+          </Grid>
+        </StackPanel>
+
+        <!-- Question card -->
+        <StackPanel Spacing="{StaticResource Space3}" Visibility="{x:Bind ViewModel.HasQuestion, Mode=OneWay}">
+          <dots:MonoLabel
+              Foreground="{ThemeResource AmberBrush}"
+              Role="Accent"
+              Text="{x:Bind ViewModel.QuestionHeader, Mode=OneWay}" />
+          <TextBlock
+              FontFamily="{StaticResource NotchFontFamily}"
+              FontSize="{StaticResource FontSize14}"
+              FontWeight="SemiBold"
+              Foreground="{ThemeResource TextPrimaryBrush}"
+              Text="{x:Bind ViewModel.QuestionText, Mode=OneWay}"
+              TextWrapping="WrapWholeWords" />
+          <ItemsControl
+              x:Name="OptionsList"
+              AutomationProperties.Name="Options"
+              IsTabStop="False"
+              ItemsSource="{x:Bind ViewModel.Options}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Spacing="{StaticResource Space2}" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:AgentOptionViewModel">
+                <!-- Grows to fit (no fixed height) and wraps, so long labels and descriptions stay inside the card. -->
+                <Button
+                    Height="Auto"
+                    MinHeight="{StaticResource ButtonHeight}"
+                    Padding="{StaticResource ClaudeCodeOptionPadding}"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Stretch"
+                    AutomationProperties.HelpText="{x:Bind Description}"
+                    AutomationProperties.Name="{x:Bind Label}"
+                    Command="{x:Bind Owner.ChooseCommand}"
+                    CommandParameter="{x:Bind}"
+                    Style="{StaticResource DotSecondaryButtonStyle}">
+                  <Grid ColumnSpacing="{StaticResource Space2}">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <FontIcon
+                        VerticalAlignment="Center"
+                        AutomationProperties.AccessibilityView="Raw"
+                        FontSize="{StaticResource FontSize12}"
+                        Foreground="{ThemeResource MascotBrush}"
+                        Glyph="&#xE73E;"
+                        Visibility="{x:Bind IsSelected, Mode=OneWay}" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                      <TextBlock FontWeight="SemiBold" Text="{x:Bind Label}" TextWrapping="WrapWholeWords" />
+                      <TextBlock
+                          FontSize="{StaticResource FontSize12}"
+                          Foreground="{ThemeResource TextTertiaryBrush}"
+                          Text="{x:Bind Description}"
+                          TextWrapping="WrapWholeWords"
+                          Visibility="{x:Bind HasDescription}" />
+                    </StackPanel>
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBox
+              AutomationProperties.Name="Your own answer"
+              PlaceholderText="Type your own answer"
+              Text="{x:Bind ViewModel.OtherText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+              Visibility="{x:Bind ViewModel.ShowOther, Mode=OneWay}" />
+          <Grid ColumnSpacing="{StaticResource Space2}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Button
+                AutomationProperties.Name="Answer in the terminal"
+                Command="{x:Bind ViewModel.TerminalCommand}"
+                Content="Terminal"
+                Style="{StaticResource DotTertiaryButtonSmallStyle}" />
+            <Button
+                Grid.Column="1"
+                AutomationProperties.Name="Other answer"
+                Command="{x:Bind ViewModel.ToggleOtherCommand}"
+                Content="Other…"
+                Style="{StaticResource DotTertiaryButtonSmallStyle}" />
+            <Button
+                Grid.Column="3"
+                AutomationProperties.Name="{x:Bind ViewModel.SubmitLabel, Mode=OneWay}"
+                Command="{x:Bind ViewModel.SubmitCommand}"
+                Content="{x:Bind ViewModel.SubmitLabel, Mode=OneWay}"
+                Style="{StaticResource DotPrimaryButtonSmallStyle}"
+                Visibility="{x:Bind ViewModel.ShowSubmit, Mode=OneWay}" />
+          </Grid>
+        </StackPanel>
+      </StackPanel>
+    </controls:NotchCard>
+  </Grid>
+</UserControl>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One hotkey on the General page: what it does, its keys, Save and Reset, and whether Windows let us have it. -->
+<UserControl
+    x:Class="Notch.App.Settings.HotkeyEditor"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Notch.App.Controls">
+  <StackPanel Spacing="{StaticResource SettingsCardSpacing}">
+    <controls:SettingsCard Header="{x:Bind ViewModel.Title, Mode=OneWay}" Description="{x:Bind ViewModel.Description, Mode=OneWay}" HorizontalContentAlignment="Left" IsStacked="True">
+      <StackPanel Orientation="Horizontal" Spacing="{StaticResource SettingsControlSpacing}">
+        <CheckBox MinWidth="0" AutomationProperties.Name="Windows key" Content="Win" IsChecked="{x:Bind ViewModel.Win, Mode=TwoWay}" />
+        <CheckBox MinWidth="0" AutomationProperties.Name="Ctrl" Content="Ctrl" IsChecked="{x:Bind ViewModel.Ctrl, Mode=TwoWay}" />
+        <CheckBox MinWidth="0" AutomationProperties.Name="Alt" Content="Alt" IsChecked="{x:Bind ViewModel.Alt, Mode=TwoWay}" />
+        <CheckBox MinWidth="0" AutomationProperties.Name="Shift" Content="Shift" IsChecked="{x:Bind ViewModel.Shift, Mode=TwoWay}" />
+        <ComboBox
+            Width="{StaticResource SettingsKeyComboWidth}"
+            AutomationProperties.Name="Key"
+            ItemsSource="{x:Bind ViewModel.Keys, Mode=OneWay}"
+            SelectedItem="{x:Bind ViewModel.KeySelection, Mode=TwoWay}" />
+        <Button AutomationProperties.Name="{x:Bind ViewModel.SaveLabel, Mode=OneWay}" Command="{x:Bind ViewModel.ApplyCommand, Mode=OneWay}" Content="Save" Style="{StaticResource AccentButtonStyle}" />
+        <Button AutomationProperties.Name="{x:Bind ViewModel.ResetLabel, Mode=OneWay}" Command="{x:Bind ViewModel.ResetCommand, Mode=OneWay}" Content="Reset" />
+      </StackPanel>
+    </controls:SettingsCard>
+    <InfoBar
+        IsClosable="False"
+        IsOpen="{x:Bind HasText(ViewModel.Message), Mode=OneWay}"
+        Message="{x:Bind ViewModel.Message, Mode=OneWay}"
+        Severity="{x:Bind Severity(ViewModel.MessageIsError), Mode=OneWay}" />
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Settings: just a normal app window with a NavigationView. You get here from the tray icon or the gear in Expanded.
+  It's made when you open it and dropped when you close it, so it costs nothing in between.
+-->
+<Window
+    x:Class="Notch.App.Settings.SettingsWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Notch settings">
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <!-- Our own title bar area (the content goes up into it). -->
+    <Grid x:Name="TitleBar" Height="{StaticResource SettingsTitleBarHeight}" Padding="{StaticResource SettingsTitleBarPadding}">
+      <TextBlock VerticalAlignment="Center" Style="{StaticResource CaptionTextBlockStyle}" Text="Notch settings" />
+    </Grid>
+
+    <NavigationView
+        x:Name="Nav"
+        Grid.Row="1"
+        IsBackButtonVisible="Collapsed"
+        IsSettingsVisible="False"
+        IsPaneToggleButtonVisible="True"
+        OpenPaneLength="{StaticResource SettingsPaneWidth}"
+        PaneDisplayMode="Left"
+        SelectionChanged="OnSelectionChanged">
+      <NavigationView.MenuItems>
+        <NavigationViewItem Content="General" Tag="General">
+          <NavigationViewItem.Icon>
+            <FontIcon Glyph="&#xE713;" />
+          </NavigationViewItem.Icon>
+        </NavigationViewItem>
+        <NavigationViewItem Content="Appearance" Tag="Appearance">
+          <NavigationViewItem.Icon>
+            <FontIcon Glyph="&#xE790;" />
+          </NavigationViewItem.Icon>
+        </NavigationViewItem>
+        <NavigationViewItem Content="Agents" Tag="Agents">
+          <NavigationViewItem.Icon>
+            <FontIcon Glyph="&#xE99A;" />
+          </NavigationViewItem.Icon>
+        </NavigationViewItem>
+      </NavigationView.MenuItems>
+      <NavigationView.FooterMenuItems>
+        <NavigationViewItem Content="About" Tag="About">
+          <NavigationViewItem.Icon>
+            <FontIcon Glyph="&#xE946;" />
+          </NavigationViewItem.Icon>
+        </NavigationViewItem>
+      </NavigationView.FooterMenuItems>
+      <Frame x:Name="ContentFrame" />
+    </NavigationView>
+  </Grid>
+</Window>

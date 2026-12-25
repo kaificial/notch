@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The always-on-top window everything lives in. It's transparent, borderless and never activates. It's as big as the
+  pill plus a shadow margin, and a window region keeps hit-testing to the pill's shape.
+-->
+<Window
+    x:Class="Notch.App.NotchWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Notch.App.Controls"
+    Title="Notch">
+  <controls:NotchHost x:Name="Host" />
+</Window>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="Notch.App.Settings.Pages.AppearancePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Notch.App.Controls">
+  <ScrollViewer>
+    <StackPanel Style="{StaticResource SettingsPageStackStyle}">
+      <TextBlock AutomationProperties.HeadingLevel="Level1" Style="{StaticResource SettingsPageTitleStyle}" Text="Appearance" />
+
+      <controls:SettingsCard Header="Style" Description="Hardware is a solid black pill that blends with the screen edge. Acrylic is translucent.">
+        <ComboBox
+            Width="{StaticResource SettingsComboWidth}"
+            AutomationProperties.Name="Style"
+            SelectedIndex="{x:Bind ViewModel.StyleIndex, Mode=TwoWay}">
+          <ComboBoxItem Content="Hardware" />
+          <ComboBoxItem Content="Acrylic" />
+        </ComboBox>
+      </controls:SettingsCard>
+
+      <controls:SettingsCard Header="Keep Claude on the notch" Description="Claude's mascot rides along with every session, and when nothing is happening Notch stays as a small resting notch instead of hiding. Click it to see your agents.">
+        <ToggleSwitch AutomationProperties.Name="Keep Claude on the notch" IsOn="{x:Bind ViewModel.ShowMascot, Mode=TwoWay}" />
+      </controls:SettingsCard>
+
+      <controls:SettingsCard Header="Use the Windows accent color" Description="Off: Notch's blue (or your custom color below) for progress, loaders and highlights. High contrast themes always use system colors.">
+        <ToggleSwitch AutomationProperties.Name="Use the Windows accent color" IsOn="{x:Bind ViewModel.UseSystemAccent, Mode=TwoWay}" />
+      </controls:SettingsCard>
+
+      <Expander
+          HorizontalAlignment="Stretch"
+          HorizontalContentAlignment="Stretch"
+          AutomationProperties.Name="Custom accent color"
+          Header="Custom accent color"
+          IsEnabled="{x:Bind Not(ViewModel.UseSystemAccent), Mode=OneWay}"
+          IsExpanded="{x:Bind Not(ViewModel.UseSystemAccent), Mode=OneWay}">
+        <ColorPicker
+            AutomationProperties.Name="Accent color"
+            Color="{x:Bind ViewModel.CustomAccent, Mode=TwoWay}"
+            IsAlphaEnabled="False"
+            IsColorChannelTextInputVisible="True"
+            IsHexInputVisible="True"
+            IsMoreButtonVisible="False" />
+      </Expander>
+    </StackPanel>
+  </ScrollViewer>
+</Page>

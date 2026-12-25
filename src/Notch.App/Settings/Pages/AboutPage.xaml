@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="Notch.App.Settings.Pages.AboutPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Notch.App.Controls">
+  <ScrollViewer>
+    <StackPanel Style="{StaticResource SettingsPageStackStyle}">
+      <TextBlock AutomationProperties.HeadingLevel="Level1" Style="{StaticResource SettingsPageTitleStyle}" Text="About" />
+      <controls:SettingsCard Header="Notch" Description="{x:Bind ViewModel.Version}">
+        <TextBlock Style="{StaticResource SettingsNoteStyle}" Text="No telemetry. Logs stay on this PC." />
+      </controls:SettingsCard>
+      <controls:SettingsCard Header="Updates" Description="{x:Bind ViewModel.Version}">
+        <TextBlock
+            AutomationProperties.LiveSetting="Polite"
+            Style="{StaticResource SettingsNoteStyle}"
+            Text="{x:Bind ViewModel.UpdateText, Mode=OneWay}" />
+      </controls:SettingsCard>
+      <controls:SettingsCard Header="Works with" Description="Claude Code, Codex and Grok Build">
+        <StackPanel Orientation="Horizontal" Spacing="{StaticResource VendorIconSpacing}">
+          <controls:VendorIcon Width="{StaticResource VendorIconAboutSize}" Height="{StaticResource VendorIconAboutSize}" Vendor="Claude" />
+          <controls:VendorIcon Width="{StaticResource VendorIconAboutSize}" Height="{StaticResource VendorIconAboutSize}" Vendor="Codex" />
+          <controls:VendorIcon Width="{StaticResource VendorIconAboutSize}" Height="{StaticResource VendorIconAboutSize}" Vendor="Grok" />
+        </StackPanel>
+      </controls:SettingsCard>
+      <controls:SettingsCard Header="Logs" Description="{x:Bind ViewModel.LogsFolder}">
+        <Button AutomationProperties.Name="Open logs folder" Command="{x:Bind ViewModel.OpenLogsFolderCommand}" Content="Open folder" />
+      </controls:SettingsCard>
+      <controls:SettingsCard Header="Settings file" Description="{x:Bind ViewModel.SettingsFile}">
+        <Button AutomationProperties.Name="Open settings folder" Command="{x:Bind ViewModel.OpenSettingsFolderCommand}" Content="Open folder" />
+      </controls:SettingsCard>
+      <InfoBar
+          IsClosable="False"
+          IsOpen="{x:Bind ViewModel.SettingsReadOnly}"
+          Message="settings.json was written by a newer version of Notch. Changes apply now but aren't saved."
+          Severity="Warning" />
+      <controls:SettingsCard Header="Welcome tour" Description="Show the first-run steps again.">
+        <Button AutomationProperties.Name="Show welcome again" Command="{x:Bind ViewModel.ShowWelcomeAgainCommand}" Content="Show welcome" />
+      </controls:SettingsCard>
+      <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" AutomationProperties.Name="Third-party licenses" Header="Third-party licenses">
+        <ScrollViewer MaxHeight="{StaticResource SettingsLicensesMaxHeight}">
+          <TextBlock IsTextSelectionEnabled="True" Style="{StaticResource SettingsNoteStyle}" Text="{x:Bind ViewModel.Licenses}" />
+        </ScrollViewer>
+      </Expander>
+    </StackPanel>
+  </ScrollViewer>
+</Page>

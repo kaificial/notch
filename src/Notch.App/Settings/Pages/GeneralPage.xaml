@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="Notch.App.Settings.Pages.GeneralPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Notch.App.Controls"
+    xmlns:local="using:Notch.App.Settings"
+    xmlns:vm="using:Notch.App.ViewModels">
+  <ScrollViewer>
+    <StackPanel Style="{StaticResource SettingsPageStackStyle}">
+      <TextBlock AutomationProperties.HeadingLevel="Level1" Style="{StaticResource SettingsPageTitleStyle}" Text="General" />
+
+      <TextBlock AutomationProperties.HeadingLevel="Level2" Style="{StaticResource SettingsSectionHeaderStyle}" Text="Placement" />
+      <controls:SettingsCard Header="Position" Description="Docked sits at the top center. Floating lets you drag the notch anywhere; it snaps to the top, bottom and center. Shortcut: hold Ctrl and press and hold the notch to pull it loose, or to snap it back to the top.">
+        <ComboBox
+            Width="{StaticResource SettingsComboWidth}"
+            AutomationProperties.Name="Position"
+            SelectedIndex="{x:Bind ViewModel.PlacementIndex, Mode=TwoWay}">
+          <ComboBoxItem Content="Docked at the top" />
+          <ComboBoxItem Content="Floating" />
+        </ComboBox>
+      </controls:SettingsCard>
+      <controls:SettingsCard Header="Monitor" Description="The notch stays on this display. If it's unplugged, the notch waits on the main display until it's back.">
+        <ComboBox
+            Width="{StaticResource SettingsMonitorComboWidth}"
+            AutomationProperties.Name="Monitor"
+            DropDownOpened="OnMonitorBoxOpened"
+            ItemsSource="{x:Bind ViewModel.MonitorChoices}"
+            SelectedIndex="{x:Bind ViewModel.MonitorIndex, Mode=TwoWay}" />
+      </controls:SettingsCard>
+
+      <TextBlock AutomationProperties.HeadingLevel="Level2" Style="{StaticResource SettingsSectionHeaderStyle}" Text="Keyboard" />
+      <local:HotkeyEditor ViewModel="{x:Bind ViewModel.OpenHotkey}" />
+      <local:HotkeyEditor ViewModel="{x:Bind ViewModel.HideHotkey}" />
+
+      <TextBlock AutomationProperties.HeadingLevel="Level2" Style="{StaticResource SettingsSectionHeaderStyle}" Text="Behavior" />
+      <controls:SettingsCard Header="Start with Windows" Description="{x:Bind ViewModel.StartupMessage, Mode=OneWay}">
+        <ToggleSwitch
+            AutomationProperties.Name="Start with Windows"
+            IsEnabled="{x:Bind ViewModel.CanChangeStartup, Mode=OneWay}"
+            IsOn="{x:Bind ViewModel.StartWithWindows, Mode=TwoWay}" />
+      </controls:SettingsCard>
+      <controls:SettingsCard Header="Hide in fullscreen" Description="Games, videos and presentations. An agent that needs you still shows briefly.">
+        <ToggleSwitch AutomationProperties.Name="Hide in fullscreen" IsOn="{x:Bind ViewModel.HideInFullscreen, Mode=TwoWay}" />
+      </controls:SettingsCard>
+
+      <TextBlock AutomationProperties.HeadingLevel="Level2" Style="{StaticResource SettingsSectionHeaderStyle}" Text="Excluded apps" />
+      <TextBlock Style="{StaticResource SettingsNoteStyle}" Text="The notch hides while one of these apps is in front." />
+      <controls:SettingsCard Header="Add an app" Description="Pick a running app, type an .exe name, or browse for one." HorizontalContentAlignment="Left" IsStacked="True">
+        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SettingsControlSpacing}">
+          <ComboBox
+              x:Name="AppBox"
+              Width="{StaticResource SettingsComboWidth}"
+              AutomationProperties.Name="App to exclude"
+              DropDownOpened="OnAppBoxOpened"
+              IsEditable="True"
+              ItemsSource="{x:Bind ViewModel.RunningAppChoices}"
+              PlaceholderText="app.exe"
+              Text="{x:Bind ViewModel.ExcludedAppInput, Mode=TwoWay}" />
+          <Button AutomationProperties.Name="Add excluded app" Command="{x:Bind ViewModel.AddExcludedAppCommand}" Content="Add" />
+          <Button AutomationProperties.Name="Browse for an app" Command="{x:Bind ViewModel.BrowseExcludedAppCommand}" Content="Browse…" />
+        </StackPanel>
+      </controls:SettingsCard>
+      <ItemsControl AutomationProperties.Name="Excluded apps" ItemsSource="{x:Bind ViewModel.ExcludedApps}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel Spacing="{StaticResource SettingsCardSpacing}" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:ExcludedAppRow">
+            <controls:SettingsCard Header="{x:Bind Exe}">
+              <Button AutomationProperties.Name="{x:Bind RemoveLabel}" Click="OnRemoveExcluded" Content="Remove" Tag="{x:Bind Exe}" />
+            </controls:SettingsCard>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</Page>

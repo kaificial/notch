@@ -1,0 +1,126 @@
+// CsWin32: list Win32 APIs here, one per line. Never write DllImports by hand.
+// Window styles, region and DWM attributes for the pill's window
+GetWindowLongPtr
+SetWindowLongPtr
+SetWindowPos
+SetWindowRgn
+CreateRoundRectRgn
+CreatePolygonRgn
+DeleteObject
+DwmSetWindowAttribute
+DwmGetWindowAttribute
+DwmGetCompositionTimingInfo
+DWMWINDOWATTRIBUTE
+DWM_WINDOW_CORNER_PREFERENCE
+DWMWA_COLOR_NONE
+WINDOW_STYLE
+WINDOW_EX_STYLE
+
+// Monitors and DPI
+MonitorFromPoint
+MonitorFromWindow
+GetMonitorInfo
+GetDpiForMonitor
+GetCursorPos
+MONITORINFO
+MONITORINFOEXW
+EnumDisplayDevices
+EnumDisplayMonitors
+GetDisplayConfigBufferSizes
+QueryDisplayConfig
+DisplayConfigGetDeviceInfo
+DISPLAYCONFIG_TARGET_DEVICE_NAME
+
+// The foreground process name, and the running-apps picker (excluded apps)
+OpenProcess
+QueryFullProcessImageName
+EnumWindows
+IsWindowVisible
+GetWindowTextLength
+
+// Tray icon (its own hidden window + Shell_NotifyIcon + native menu)
+Shell_NotifyIcon
+NOTIFYICONDATAW
+NOTIFY_ICON_MESSAGE
+NOTIFY_ICON_DATA_FLAGS
+NOTIFYICON_VERSION_4
+NIN_SELECT
+RegisterClassEx
+CreateWindowEx
+DestroyWindow
+DefWindowProc
+RegisterWindowMessage
+GetModuleHandle
+LoadImage
+DestroyIcon
+CreatePopupMenu
+AppendMenu
+DestroyMenu
+TrackPopupMenuEx
+SetForegroundWindow
+PostMessage
+GetSystemMetrics
+WM_CONTEXTMENU
+WM_NULL
+WM_APP
+
+// Window messages NotchWindow handles
+WM_MOUSEACTIVATE
+MA_NOACTIVATE
+MA_ACTIVATE
+WM_DPICHANGED
+WM_DISPLAYCHANGE
+WM_SETTINGCHANGE
+WM_HOTKEY
+SYSTEM_PARAMETERS_INFO_ACTION
+
+// Spotting fullscreen apps
+SetWinEventHook
+UnhookWinEvent
+EVENT_SYSTEM_FOREGROUND
+EVENT_OBJECT_LOCATIONCHANGE
+WINEVENT_OUTOFCONTEXT
+WINEVENT_SKIPOWNPROCESS
+OBJECT_IDENTIFIER
+SHQueryUserNotificationState
+GetForegroundWindow
+GetWindowRect
+GetClassName
+GetWindowThreadProcessId
+
+// Low-level input hooks (Esc and click outside, only while Expanded)
+SetWindowsHookEx
+UnhookWindowsHookEx
+CallNextHookEx
+MSLLHOOKSTRUCT
+KBDLLHOOKSTRUCT
+WM_LBUTTONDOWN
+WM_RBUTTONDOWN
+WM_MBUTTONDOWN
+WM_NCLBUTTONDOWN
+WM_KEYDOWN
+WM_SYSKEYDOWN
+VIRTUAL_KEY
+
+// Detach gesture: is Ctrl down when you press? (The pill never has keyboard focus.)
+GetAsyncKeyState
+
+// Global hotkeys
+RegisterHotKey
+UnregisterHotKey
+
+// The one-time memory trim after startup
+SetProcessWorkingSetSize
+GetCurrentProcess
+TRACK_POPUP_MENU_FLAGS
+
+// Giving focus back after the hotkey moved it to the notch
+IsWindow
+
+// Open terminal: the window that owns an agent's process tree
+CreateToolhelp32Snapshot
+Process32FirstW
+Process32NextW
+GetWindowText
+IsIconic
+ShowWindow

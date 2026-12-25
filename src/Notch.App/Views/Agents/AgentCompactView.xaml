@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  A compact agent session. The mascot rides in the host's slot on the left. Left wing = folder name in mono. Right wing
+  = a dither glyph for the phase + the step ("Editing App.cs", "Wants to run git push"), amber when it needs you and red
+  when it failed, plus "2 agents · 3/7".
+-->
+<UserControl
+    x:Class="Notch.App.Views.Agents.AgentCompactView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dither="using:Notch.App.Controls.Dither"
+    xmlns:dots="using:Notch.App.Controls.Dots"
+    xmlns:local="using:Notch.App.Views.Agents"
+    AutomationProperties.Name="{x:Bind ViewModel.AutomationText, Mode=OneWay}">
+  <Grid Padding="{StaticResource WingPadding}" ColumnSpacing="{StaticResource Space3}">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="Auto" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
+
+    <dots:MonoLabel
+        MaxWidth="{StaticResource ClaudeCodeLabelMaxWidth}"
+        VerticalAlignment="Center"
+        Role="Tertiary"
+        Text="{x:Bind ViewModel.Label, Mode=OneWay}" />
+
+    <!-- A grid, so a long step gets trimmed to the room that's left and not just cut off. -->
+    <Grid
+        Grid.Column="1"
+        HorizontalAlignment="Right"
+        VerticalAlignment="Center">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <dither:AgentGlyph
+          VerticalAlignment="Center"
+          AutomationProperties.AccessibilityView="Raw"
+          Phase="{x:Bind ViewModel.Phase, Mode=OneWay}"
+          Vendor="{x:Bind ViewModel.Vendor, Mode=OneWay}" />
+      <TextBlock
+          Grid.Column="1"
+          Margin="{StaticResource WingItemMargin}"
+          VerticalAlignment="Center"
+          FontFamily="{StaticResource NotchFontFamily}"
+          FontSize="{StaticResource FontSize13}"
+          FontWeight="SemiBold"
+          Foreground="{x:Bind local:AgentCompactView.StepBrush(ViewModel.NeedsYou, ViewModel.IsFailed), Mode=OneWay}"
+          MaxLines="1"
+          Text="{x:Bind ViewModel.StepText, Mode=OneWay}"
+          TextTrimming="CharacterEllipsis" />
+      <dots:MonoLabel
+          Grid.Column="2"
+          Margin="{StaticResource WingItemMargin}"
+          VerticalAlignment="Center"
+          Role="Tertiary"
+          Text="{x:Bind ViewModel.DetailText, Mode=OneWay}"
+          Visibility="{x:Bind local:AgentCompactView.Has(ViewModel.DetailText), Mode=OneWay}" />
+    </Grid>
+  </Grid>
+</UserControl>

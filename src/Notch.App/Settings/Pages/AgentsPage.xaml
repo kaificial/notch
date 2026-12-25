@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="Notch.App.Settings.Pages.AgentsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Notch.App.Controls"
+    xmlns:vm="using:Notch.App.ViewModels">
+  <ScrollViewer>
+    <StackPanel Style="{StaticResource SettingsPageStackStyle}">
+      <TextBlock AutomationProperties.HeadingLevel="Level1" Style="{StaticResource SettingsPageTitleStyle}" Text="Agents" />
+      <TextBlock
+          Style="{StaticResource SettingsNoteStyle}"
+          Text="See what your coding agents and their subagents are doing on the notch, approve permissions, answer questions and stop a session at its next step. Hook data stays on this PC and is never saved."
+          TextWrapping="WrapWholeWords" />
+
+      <TextBlock AutomationProperties.HeadingLevel="Level2" Style="{StaticResource SettingsSectionHeaderStyle}" Text="Connect" />
+      <controls:SettingsCard Header="Connect your agents" Description="{x:Bind ViewModel.ConnectAllText, Mode=OneWay}">
+        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SettingsControlSpacing}">
+          <ProgressRing IsActive="{x:Bind ViewModel.ConnectingAll, Mode=OneWay}" />
+          <Button
+              AutomationProperties.Name="Connect all agents"
+              Command="{x:Bind ViewModel.ConnectAllCommand}"
+              Content="Connect all"
+              IsEnabled="{x:Bind ViewModel.CanConnectAll, Mode=OneWay}"
+              Style="{StaticResource AccentButtonStyle}" />
+        </StackPanel>
+      </controls:SettingsCard>
+      <TextBlock
+          Style="{StaticResource SettingsNoteStyle}"
+          Text="Connecting is free: no account, no API key, and it uses none of your plan. Notch keeps its hooks up to date after that. Disconnect removes only Notch's entries. If Notch isn't running, your agents carry on and ask in the terminal as usual."
+          TextWrapping="WrapWholeWords" />
+      <ItemsControl IsTabStop="False" ItemsSource="{x:Bind ViewModel.Agents}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:AgentCardViewModel">
+            <StackPanel Spacing="{StaticResource SettingsControlSpacing}" Margin="{StaticResource SettingsSectionMargin}">
+              <StackPanel Margin="{StaticResource SettingsSectionHeaderMargin}" Orientation="Horizontal" Spacing="{StaticResource VendorIconSpacing}">
+                <controls:VendorIcon
+                    Width="{StaticResource VendorIconSize}"
+                    Height="{StaticResource VendorIconSize}"
+                    VerticalAlignment="Center"
+                    Vendor="{x:Bind Vendor}" />
+                <TextBlock
+                    VerticalAlignment="Center"
+                    AutomationProperties.HeadingLevel="Level2"
+                    Style="{StaticResource BodyStrongTextBlockStyle}"
+                    Text="{x:Bind Name}" />
+              </StackPanel>
+              <TextBlock Style="{StaticResource SettingsNoteStyle}" Text="{x:Bind About}" TextWrapping="WrapWholeWords" />
+              <controls:SettingsCard Header="{x:Bind ShowLabel}">
+                <ToggleSwitch AutomationProperties.Name="{x:Bind ShowLabel}" IsOn="{x:Bind Enabled, Mode=TwoWay}" />
+              </controls:SettingsCard>
+              <controls:SettingsCard Header="Connection" Description="{x:Bind StatusText, Mode=OneWay}">
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource SettingsControlSpacing}">
+                  <ProgressRing IsActive="{x:Bind Busy, Mode=OneWay}" />
+                  <Button AutomationProperties.Name="{x:Bind PreviewButtonAutomationName}" Command="{x:Bind TogglePreviewCommand}" Content="Preview" />
+                  <Button
+                      AutomationProperties.Name="{x:Bind CopyTrustLabel, Mode=OneWay}"
+                      Command="{x:Bind CopyTrustCommand}"
+                      Content="{x:Bind CopyTrustLabel, Mode=OneWay}"
+                      Visibility="{x:Bind HasTrustStep, Mode=OneWay}" />
+                  <Button
+                      AutomationProperties.Name="{x:Bind ConnectAutomationName, Mode=OneWay}"
+                      Command="{x:Bind ConnectCommand}"
+                      Content="{x:Bind ConnectLabel, Mode=OneWay}"
+                      Visibility="{x:Bind CanConnect, Mode=OneWay}" />
+                  <Button
+                      AutomationProperties.Name="{x:Bind DisconnectAutomationName}"
+                      Command="{x:Bind DisconnectCommand}"
+                      Content="Disconnect"
+                      Visibility="{x:Bind CanDisconnect, Mode=OneWay}" />
+                </StackPanel>
+              </controls:SettingsCard>
+              <TextBox
+                  AutomationProperties.Name="{x:Bind PreviewAutomationName}"
+                  FontFamily="{StaticResource MonoFontFamily}"
+                  IsReadOnly="True"
+                  MaxHeight="280"
+                  ScrollViewer.VerticalScrollBarVisibility="Auto"
+                  Text="{x:Bind Preview}"
+                  TextWrapping="NoWrap"
+                  AcceptsReturn="True"
+                  Visibility="{x:Bind ShowPreview, Mode=OneWay}" />
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <TextBlock AutomationProperties.HeadingLevel="Level2" Style="{StaticResource SettingsSectionHeaderStyle}" Text="On the notch" />
+      <controls:SettingsCard Header="Approve from the notch" Description="Claude Code and Codex: hold permission requests on the notch for Allow or Deny. Risky commands need a second click. Unanswered requests go back to the terminal after 50 seconds; nothing is ever allowed without a click.">
+        <ToggleSwitch AutomationProperties.Name="Approve from the notch" IsOn="{x:Bind ViewModel.AgentsApprove, Mode=TwoWay}" />
+      </controls:SettingsCard>
+      <controls:SettingsCard Header="Answer questions on the notch" Description="Claude Code: when Claude asks you to choose (AskUserQuestion), show the options on the notch. Unanswered questions go back to the terminal.">
+        <ToggleSwitch AutomationProperties.Name="Answer questions on the notch" IsOn="{x:Bind ViewModel.AgentsAnswer, Mode=TwoWay}" />
+      </controls:SettingsCard>
+    </StackPanel>
+  </ScrollViewer>
+</Page>
