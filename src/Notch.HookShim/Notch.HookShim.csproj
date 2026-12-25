@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The hook shim: a tiny console exe that every agent runs as its command hook. It passes the hook's stdin to
+       Notch's local hook server and prints the reply. We publish it NativeAOT beside Notch.exe, so it starts in
+       milliseconds and needs no runtime. No project references, let's keep it small. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <AssemblyName>notch-hook</AssemblyName>
+    <RootNamespace>Notch.HookShim</RootNamespace>
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Notch.Agents.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The coding agent side of Notch: local hook server, hook JSON parsing, session tracking, held permission requests
+       and questions, risk highlighting and the hook installers. No UI in here. The OS bits (token storage, user
+       environment) sit behind interfaces that Notch.App implements. -->
+  <PropertyGroup>
+    <TargetFramework>$(NotchWindowsTfm)</TargetFramework>
+    <TargetPlatformMinVersion>$(NotchMinWindowsVersion)</TargetPlatformMinVersion>
+    <SupportedOSPlatformVersion>$(NotchMinWindowsVersion)</SupportedOSPlatformVersion>
+    <RootNamespace>Notch.Agents</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Notch.Agents.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Notch.Core\Notch.Core.csproj" />
+  </ItemGroup>
+
+</Project>

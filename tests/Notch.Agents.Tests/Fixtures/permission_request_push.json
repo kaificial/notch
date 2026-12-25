@@ -1,0 +1,9 @@
+{
+  "session_id": "abc123",
+  "cwd": "C:\\src\\lintel",
+  "permission_mode": "default",
+  "hook_event_name": "PermissionRequest",
+  "tool_name": "Bash",
+  "tool_input": { "command": "git push --force origin main", "description": "Push" },
+  "permission_suggestions": [ { "type": "addRules", "rules": [ { "toolName": "Bash", "ruleContent": "git push:*" } ], "behavior": "allow", "destination": "localSettings" } ]
+}

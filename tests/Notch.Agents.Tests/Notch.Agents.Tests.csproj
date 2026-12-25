@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Tests for the agents: hook JSON fixtures for each vendor, the adapters, the session tracker, the request broker
+       with a fake clock, the risk classifier, each vendor's installer against temp files, the hook server over real
+       loopback sockets, and the hook shim end to end. -->
+  <PropertyGroup>
+    <TargetFramework>$(NotchWindowsTfm)</TargetFramework>
+    <SupportedOSPlatformVersion>$(NotchMinWindowsVersion)</SupportedOSPlatformVersion>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <Import Project="..\TestPackages.props" />
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Notch.Agents\Notch.Agents.csproj" />
+    <ProjectReference Include="..\..\src\Notch.HookShim\Notch.HookShim.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Fixtures\**\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

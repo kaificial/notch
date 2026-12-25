@@ -1,0 +1,14 @@
+{
+  // the user's own settings, with comments
+  "model": "opus",
+  "statusLine": { "type": "command", "command": "bash ~/.claude/my-status.sh" },
+  "permissions": { "allow": ["Bash(npm run lint)"] },
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Bash", "hooks": [ { "type": "command", "command": "~/.claude/guard.sh" } ] }
+    ],
+    "Stop": [
+      { "hooks": [ { "type": "command", "command": "notify-send done" } ] }
+    ]
+  },
+}

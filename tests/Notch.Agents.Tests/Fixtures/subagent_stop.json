@@ -1,0 +1,12 @@
+{
+  "session_id": "abc123",
+  "cwd": "C:\\src\\lintel",
+  "hook_event_name": "SubagentStop",
+  "stop_hook_active": false,
+  "agent_id": "agent-7",
+  "agent_type": "Explore",
+  "agent_transcript_path": "C:/Users/me/.claude/projects/x/subagents/agent-7.jsonl",
+  "last_assistant_message": "Found 3 call sites.",
+  "background_tasks": [],
+  "session_crons": []
+}

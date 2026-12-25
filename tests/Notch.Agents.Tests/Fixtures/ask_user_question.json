@@ -1,0 +1,23 @@
+{
+  "session_id": "abc123",
+  "cwd": "C:\\src\\lintel",
+  "hook_event_name": "PreToolUse",
+  "tool_name": "AskUserQuestion",
+  "tool_use_id": "toolu_02",
+  "tool_input": {
+    "questions": [
+      {
+        "question": "Which framework?",
+        "header": "Framework",
+        "options": [ { "label": "React", "description": "Component library" }, { "label": "Vue", "description": "Progressive framework" } ],
+        "multiSelect": false
+      },
+      {
+        "question": "Which extras?",
+        "header": "Extras",
+        "options": [ { "label": "Tests", "description": "" }, { "label": "Docs", "description": "" } ],
+        "multiSelect": true
+      }
+    ]
+  }
+}
