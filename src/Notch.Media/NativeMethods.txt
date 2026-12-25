@@ -1,0 +1,7 @@
+// CsWin32: list Win32 APIs here, one per line. Never write DllImports by hand.
+// Mute for the default speakers (Core Audio)
+MMDeviceEnumerator
+IMMDeviceEnumerator
+IMMNotificationClient
+IAudioEndpointVolume
+IAudioEndpointVolumeCallback

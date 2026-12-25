@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>$(NotchWindowsTfm)</TargetFramework>
+    <SupportedOSPlatformVersion>$(NotchMinWindowsVersion)</SupportedOSPlatformVersion>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <Import Project="..\TestPackages.props" />
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Notch.Media\Notch.Media.csproj" />
+  </ItemGroup>
+
+</Project>
