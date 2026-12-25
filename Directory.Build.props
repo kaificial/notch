@@ -1,0 +1,26 @@
+<Project>
+
+  <!-- Settings every project in the solution shares. -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <Deterministic>true</Deterministic>
+    <Company>Notch</Company>
+    <Product>Notch</Product>
+  </PropertyGroup>
+
+  <!-- Warnings are errors everywhere except the App. -->
+  <PropertyGroup Condition="($(MSBuildProjectName) == 'Notch.Core' Or $(MSBuildProjectName) == 'Notch.Agents' Or $(MSBuildProjectName) == 'Notch.Media' Or $(MSBuildProjectName) == 'Notch.HookShim')">
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <!-- The Windows target that Agents, Media, their tests and the App all share. -->
+  <PropertyGroup>
+    <NotchWindowsTfm>net10.0-windows10.0.22621.0</NotchWindowsTfm>
+    <NotchMinWindowsVersion>10.0.22621.0</NotchMinWindowsVersion>
+  </PropertyGroup>
+
+</Project>

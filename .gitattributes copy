@@ -1,0 +1,2 @@
+# Let git spot text files and sort out the line endings
+* text=auto

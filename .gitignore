@@ -1,0 +1,30 @@
+# Stuff the build makes
+[Bb]in/
+[Oo]bj/
+artifacts/
+publish/
+Releases/
+
+# Test results
+TestResults/
+*.trx
+*.binlog
+
+# Editor files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Secrets and local settings, keep these out
+*.pfx
+*.p12
+*.snk
+.env
+*.local.json
+
+# OS clutter
+Thumbs.db
+Desktop.ini
+.DS_Store
